@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <title>ตรวจสอบคะแนน</title>
+</head>
+<body>
+  <h2>ตรวจสอบคะแนนนักศึกษา</h2>
+  <input type="text" id="studentId" placeholder="กรอกรหัสนักศึกษา">
+  <button onclick="checkScore()">ตรวจสอบ</button>
+  
+  <p id="result"></p>
+
+  <script>
+    async function checkScore() {
+      const id = document.getElementById("studentId").value;
+      const result = document.getElementById("result");
+
+      // ตัวอย่าง: ใช้ Google Sheets API (ต้องมี API_KEY และ SPREADSHEET_ID)
+      const url = `https://sheets.googleapis.com/v4/spreadsheets/SPREADSHEET_ID/values/Sheet1?key=YOUR_API_KEY`;
+
+      const response = await fetch(url);
+      const data = await response.json();
+      const rows = data.values;
+
+      // หาหัวตาราง
+      const headers = rows[0];
+      const idIndex = headers.indexOf("StudentID");
+      const scoreIndex = headers.indexOf("Score");
+
+      // ค้นหา row ที่ตรงกับรหัส
+      const studentRow = rows.find(row => row[idIndex] === id);
+
+      if (studentRow) {
+        result.textContent = `คะแนนของคุณคือ: ${studentRow[scoreIndex]}`;
+      } else {
+        result.textContent = "ไม่พบรหัสนักศึกษาในระบบ";
+      }
+    }
+  </script>
+</body>
+</html>
